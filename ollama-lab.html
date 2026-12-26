@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 Ollama Local Runtime — LOCAL // AI</title>
+  <meta name="description" content="Install Ollama, pull quantized weights, inspect raw localhost HTTP payloads, customize Modelfiles, and build a local RAG pipeline in Python." />
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.cdnfonts.com/css/d-din" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="nav-bar-overlay" role="banner">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand" aria-label="LOCAL AI Home">
+        <svg class="nav-logo-svg" viewBox="0 0 170 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M1 16L13 4H21L9 16H1Z" fill="#FFFFFF" />
+          <path d="M14 16L22 8H28L20 16H14Z" fill="#FFFFFF" />
+          <text x="36" y="15" fill="#FFFFFF" font-family="D-DIN, Inter, Arial Narrow, sans-serif" font-size="14" font-weight="700" letter-spacing="2.4">LOCAL // AI</text>
+        </svg>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="setup.html">01 Setup</a></li>
+          <li><a href="foundations.html">02 Math</a></li>
+          <li><a href="ollama-lab.html" class="is-active">03 Ollama</a></li>
+          <li><a href="agent-engine.html">04 Agents</a></li>
+          <li><a href="field-manual.html">05 Manual</a></li>
+          <li><a href="courses.html">06 Courses</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-status">
+        <span class="telemetry-pulse" aria-hidden="true"></span>
+        <span>STAGE 03 / ACTIVE</span>
+      </div>
+
+      <button class="nav-hamburger" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <line x1="2" y1="6" x2="18" y2="6" stroke="#FFFFFF" stroke-width="1.5" />
+          <line x1="2" y1="14" x2="18" y2="14" stroke="#FFFFFF" stroke-width="1.5" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="nav-drawer" aria-label="Mobile navigation">
+    <a href="index.html">00 Overview</a>
+    <a href="setup.html">01 Setup</a>
+    <a href="foundations.html">02 Math &amp; Python</a>
+    <a href="ollama-lab.html">03 Ollama Runtime</a>
+    <a href="agent-engine.html">04 Agent Loops</a>
+    <a href="field-manual.html">05 Field Manual</a>
+    <a href="courses.html">06 YouTube Courses</a>
+  </div>
+
+  <main>
+    <!-- HERO BAND -->
+    <section class="photo-band" aria-labelledby="ollama-hero-title">
+      <img class="photo-band__media" src="assets/images/hero-local-compute.jpg" alt="Matte-black local workstation tower in cleanroom hangar" />
+      <canvas class="photo-band__canvas" data-telemetry-canvas="orbit" aria-hidden="true"></canvas>
+      <div class="photo-band__content">
+        <div class="photo-band__inner">
+          <span class="photo-band__eyebrow reveal">STAGE 03 / OLLAMA RUNTIME &amp; PYTHON INTEGRATION</span>
+          <h1 id="ollama-hero-title" class="display-xxl reveal reveal-delay-1">LOCAL INFERENCE ENGINE</h1>
+          <p class="body-lg photo-band__lead reveal reveal-delay-2">
+            Ollama packages a C++ matrix engine (llama.cpp) and quantized model weights behind a single local HTTP server on port 11434. Your Python code communicates with it like any local JSON microservice.
+          </p>
+          <a href="#install" class="button-ghost-on-dark reveal reveal-delay-3">
+            <span>INSPECT SETUP SEQUENCE</span>
+            <svg class="btn-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 3V13M8 13L3.5 8.5M8 13L12.5 8.5" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 01: INSTALL & PULL WEIGHTS -->
+    <section id="install" class="mission-section">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">LESSON 01 / INSTALLATION &amp; MODEL REGISTRY</span>
+          <h2 class="display-xl">FOUR COMMANDS TO LIFTOFF</h2>
+          <p class="body-md">
+            Download Ollama for macOS, Linux, or Windows from ollama.com, then pull two essential local models: one general reasoning/tool model (llama3.2 or qwen2.5:7b) and one embedding model (nomic-embed-text) for turning local documents into vectors.
+          </p>
+        </div>
+
+        <div class="code-blueprint reveal">
+          <div class="code-blueprint__header">
+            <span class="code-blueprint__title">terminal_preflight.sh</span>
+            <button type="button" class="code-blueprint__copy">COPY</button>
+          </div>
+          <div class="code-blueprint__body">
+            <div class="code-line"><span class="code-line__no">01</span><span class="code-line__text"><span class="code-comment"># 1. Pull a fast 3B chat &amp; tool-calling model (~2.0 GB on disk)</span></span></div>
+            <div class="code-line"><span class="code-line__no">02</span><span class="code-line__text">ollama pull llama3.2</span></div>
+            <div class="code-line"><span class="code-line__no">03</span><span class="code-line__text"></span></div>
+            <div class="code-line"><span class="code-line__no">04</span><span class="code-line__text"><span class="code-comment"># 2. Pull a dedicated embedding model for vector math &amp; local RAG (~274 MB)</span></span></div>
+            <div class="code-line"><span class="code-line__no">05</span><span class="code-line__text">ollama pull nomic-embed-text</span></div>
+            <div class="code-line"><span class="code-line__no">06</span><span class="code-line__text"></span></div>
+            <div class="code-line"><span class="code-line__no">07</span><span class="code-line__text"><span class="code-comment"># 3. Install the official Python client in your virtual environment</span></span></div>
+            <div class="code-line"><span class="code-line__no">08</span><span class="code-line__text">pip install ollama numpy</span></div>
+            <div class="code-line"><span class="code-line__no">09</span><span class="code-line__text"></span></div>
+            <div class="code-line"><span class="code-line__no">10</span><span class="code-line__text"><span class="code-comment"># 4. Verify local daemon is listening on http://localhost:11434</span></span></div>
+            <div class="code-line"><span class="code-line__no">11</span><span class="code-line__text">ollama list</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 02: PYTHON HTTP VS OLLAMA SDK -->
+    <section class="mission-section mission-section--pure">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">LESSON 02 / ZERO-MAGIC PYTHON CLIENT</span>
+          <h2 class="display-xl">RAW JSON OVER LOCALHOST</h2>
+          <p class="body-md">
+            Under the hood, calling a local model is just sending a Python dictionary as JSON to localhost:11434/api/chat. Left: pure Python standard library with zero external packages. Right: the concise official ollama SDK.
+          </p>
+        </div>
+
+        <div class="split-grid reveal">
+          <div class="split-cell">
+            <span class="micro-cap">OPTION A / PURE STANDARD LIBRARY (URLLIB)</span>
+            <div class="code-blueprint">
+              <div class="code-blueprint__header">
+                <span class="code-blueprint__title">raw_http_chat.py</span>
+                <button type="button" class="code-blueprint__copy">COPY</button>
+              </div>
+              <div class="code-blueprint__body">
+                <div class="code-line"><span class="code-line__no">01</span><span class="code-line__text"><span class="code-kw">import</span> json, urllib.request</span></div>
+                <div class="code-line"><span class="code-line__no">02</span><span class="code-line__text"></span></div>
+                <div class="code-line"><span class="code-line__no">03</span><span class="code-line__text">payload = json.dumps({</span></div>
+                <div class="code-line"><span class="code-line__no">04</span><span class="code-line__text">    <span class="code-str">"model"</span>: <span class="code-str">"llama3.2"</span>,</span></div>
+                <div class="code-line"><span class="code-line__no">05</span><span class="code-line__text">    <span class="code-str">"stream"</span>: <span class="code-kw">False</span>,</span></div>
+                <div class="code-line"><span class="code-line__no">06</span><span class="code-line__text">    <span class="code-str">"messages"</span>: [</span></div>
+                <div class="code-line"><span class="code-line__no">07</span><span class="code-line__text">        {<span class="code-str">"role"</span>: <span class="code-str">"user"</span>, <span class="code-str">"content"</span>: <span class="code-str">"Explain eigenvectors in 2 lines."</span>}</span></div>
+                <div class="code-line"><span class="code-line__no">08</span><span class="code-line__text">    ]</span></div>
+                <div class="code-line"><span class="code-line__no">09</span><span class="code-line__text">}).encode(<span class="code-str">"utf-8"</span>)</span></div>
+                <div class="code-line"><span class="code-line__no">10</span><span class="code-line__text"></span></div>
+                <div class="code-line"><span class="code-line__no">11</span><span class="code-line__text">req = urllib.request.Request(</span></div>
+                <div class="code-line"><span class="code-line__no">12</span><span class="code-line__text">    <span class="code-str">"http://localhost:11434/api/chat"</span>, data=payload</span></div>
+                <div class="code-line"><span class="code-line__no">13</span><span class="code-line__text">)</span></div>
+                <div class="code-line"><span class="code-line__no">14</span><span class="code-line__text"><span class="code-kw">with</span> urllib.request.urlopen(req) <span class="code-kw">as</span> res:</span></div>
+                <div class="code-line"><span class="code-line__no">15</span><span class="code-line__text">    data = json.loads(res.read())</span></div>
+                <div class="code-line"><span class="code-line__no">16</span><span class="code-line__text">    print(data[<span class="code-str">"message"</span>][<span class="code-str">"content"</span>])</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-cell">
+            <span class="micro-cap">OPTION B / OFFICIAL PYTHON SDK WITH STREAMING</span>
+            <div class="code-blueprint">
+              <div class="code-blueprint__header">
+                <span class="code-blueprint__title">sdk_stream.py</span>
+                <button type="button" class="code-blueprint__copy">COPY</button>
+              </div>
+              <div class="code-blueprint__body">
+                <div class="code-line"><span class="code-line__no">01</span><span class="code-line__text"><span class="code-kw">import</span> ollama</span></div>
+                <div class="code-line"><span class="code-line__no">02</span><span class="code-line__text"></span></div>
+                <div class="code-line"><span class="code-line__no">03</span><span class="code-line__text">stream = ollama.chat(</span></div>
+                <div class="code-line"><span class="code-line__no">04</span><span class="code-line__text">    model=<span class="code-str">"llama3.2"</span>,</span></div>
+                <div class="code-line"><span class="code-line__no">05</span><span class="code-line__text">    messages=[</span></div>
+                <div class="code-line"><span class="code-line__no">06</span><span class="code-line__text">        {<span class="code-str">"role"</span>: <span class="code-str">"system"</span>, <span class="code-str">"content"</span>: <span class="code-str">"Be concise and mathematical."</span>},</span></div>
+                <div class="code-line"><span class="code-line__no">07</span><span class="code-line__text">        {<span class="code-str">"role"</span>: <span class="code-str">"user"</span>, <span class="code-str">"content"</span>: <span class="code-str">"Derive dot product angle."</span>},</span></div>
+                <div class="code-line"><span class="code-line__no">08</span><span class="code-line__text">    ],</span></div>
+                <div class="code-line"><span class="code-line__no">09</span><span class="code-line__text">    options={<span class="code-str">"temperature"</span>: 0.2, <span class="code-str">"num_ctx"</span>: 4096},</span></div>
+                <div class="code-line"><span class="code-line__no">10</span><span class="code-line__text">    stream=<span class="code-kw">True</span>,</span></div>
+                <div class="code-line"><span class="code-line__no">11</span><span class="code-line__text">)</span></div>
+                <div class="code-line"><span class="code-line__no">12</span><span class="code-line__text"></span></div>
+                <div class="code-line"><span class="code-line__no">13</span><span class="code-line__text"><span class="code-kw">for</span> chunk <span class="code-kw">in</span> stream:</span></div>
+                <div class="code-line"><span class="code-line__no">14</span><span class="code-line__text">    print(chunk[<span class="code-str">"message"</span>][<span class="code-str">"content"</span>], end=<span class="code-str">""</span>, flush=<span class="code-kw">True</span>)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explain-panel reveal">
+          <div class="explain-panel__head">
+            <span class="micro-cap">WHAT BOTH SCRIPTS DO (PLAIN ENGLISH)</span>
+          </div>
+          <div class="explain-row">
+            <span class="explain-row__lines">PAYLOAD &amp; URL</span>
+            <p class="body-md"><strong>http://localhost:11434/api/chat</strong> is simply an address on your own computer. Option A uses Python's built-in HTTP module to prove there is zero cloud magic—it sends a dictionary and reads a dictionary back.</p>
+          </div>
+          <div class="explain-row">
+            <span class="explain-row__lines">SYSTEM ROLE</span>
+            <p class="body-md">A message with <strong>"role": "system"</strong> sets the model's permanent instructions (like a rulebook), while <strong>"role": "user"</strong> is the actual question you want answered.</p>
+          </div>
+          <div class="explain-row">
+            <span class="explain-row__lines">STREAM = TRUE</span>
+            <p class="body-md">Instead of waiting 5 seconds for the whole paragraph, <strong>stream=True</strong> returns a Python generator that yields one word-token at a time as soon as the model computes it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 03: INTERACTIVE MODELFILE BUILDER & TOKEN STREAMER -->
+    <section class="mission-section">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">LESSON 03 / CUSTOM MODELFILES &amp; STREAMING TELEMETRY</span>
+          <h2 class="display-xl">BUILD A CUSTOM LOCAL MODEL VARIANT</h2>
+          <p class="body-md">
+            You do not need to retrain weights to specialize an Ollama model. A Modelfile acts like a Dockerfile for weights: lock in a system prompt, temperature, and context window, then compile your named local variant with one command.
+          </p>
+        </div>
+
+        <div class="lab-panel reveal">
+          <div class="lab-controls">
+            <div class="range-group">
+              <span class="micro-cap">BASE WEIGHTS</span>
+              <select id="mf-base" class="spec-input" aria-label="Select base model">
+                <option value="llama3.2">llama3.2 (3B — Fast Laptop)</option>
+                <option value="qwen2.5-coder:7b">qwen2.5-coder:7b (7B — Code &amp; JSON)</option>
+                <option value="deepseek-r1:8b">deepseek-r1:8b (8B — Stepwise Math)</option>
+              </select>
+            </div>
+
+            <div class="range-group">
+              <div class="range-label-row">
+                <span class="micro-cap">TEMPERATURE</span>
+                <span id="mf-temp-val" class="button-cap">0.10</span>
+              </div>
+              <input id="mf-temp" type="range" min="0" max="1" step="0.05" value="0.1" class="spec-slider" aria-label="Modelfile temperature" />
+            </div>
+
+            <div class="range-group">
+              <div class="range-label-row">
+                <span class="micro-cap">CONTEXT WINDOW (TOKENS)</span>
+                <span id="mf-ctx-val" class="button-cap">4096</span>
+              </div>
+              <input id="mf-ctx" type="range" min="2048" max="16384" step="2048" value="4096" class="spec-slider" aria-label="Context window size" />
+            </div>
+          </div>
+
+          <div class="split-grid" style="border: none;">
+            <div class="split-cell" style="padding: 0 24px 0 0;">
+              <span class="micro-cap">GENERATED MODELFILE</span>
+              <div class="code-blueprint">
+                <div class="code-blueprint__header">
+                  <span class="code-blueprint__title">Modelfile</span>
+                  <button type="button" class="code-blueprint__copy">COPY</button>
+                </div>
+                <div class="code-blueprint__body" id="mf-output"></div>
+              </div>
+              <p class="caption" id="mf-cli-hint">Run: ollama create math-tutor -f Modelfile &amp;&amp; ollama run math-tutor</p>
+            </div>
+
+            <div class="split-cell" style="padding: 0 0 0 24px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="micro-cap">TOKEN STREAMING SIMULATOR</span>
+                <button id="stream-btn" type="button" class="button-ghost-compact">SIMULATE STREAM</button>
+              </div>
+              <div class="hairline-frame hairline-frame--soft" style="padding: 20px; min-height: 210px; display: flex; flex-direction: column; justify-content: space-between;">
+                <p id="stream-box" class="body-md" style="white-space: pre-wrap; color: #ffffff;">Click SIMULATE STREAM to watch token-by-token autoregressive generation at ~42 tok/s.</p>
+                <div style="display: flex; justify-content: space-between; border-top: 1px solid #3a3a3f; padding-top: 12px; margin-top: 16px;">
+                  <span class="micro-cap">THROUGHPUT</span>
+                  <span id="stream-stats" class="caption">IDLE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 04: LOCAL RAG MATHEMATICAL SPEC -->
+    <section class="mission-section mission-section--pure">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">LESSON 04 / PRIVATE RETRIEVAL-AUGMENTED GENERATION</span>
+          <h2 class="display-xl">THE MATHEMATICS OF LOCAL SEARCH (RAG)</h2>
+          <p class="body-md">
+            Instead of giving you pre-written RAG scripts, here is the exact linear algebra that powers every offline document search engine. Combine Ollama's <strong>nomic-embed-text</strong> endpoint with unit-vector matrix multiplication.
+          </p>
+        </div>
+
+        <div class="formula-card reveal">
+          <div class="formula-card__header">
+            <span class="code-blueprint__title">EQUATION 3.1 — UNIT NORMALIZATION &amp; BATCH COSINE SCORING</span>
+            <span class="caption">TOP-K RETRIEVAL</span>
+          </div>
+          <div class="formula-card__body">
+            <div class="formula-eq" style="font-size: 19px;">
+              <span>v&#770;<sub>k</sub> =</span>
+              <span class="math-frac">
+                <span class="math-num">v<sub>k</sub></span>
+                <span class="math-den">‖v<sub>k</sub>‖<sub>2</sub></span>
+              </span>
+              <span>, &nbsp;&nbsp; s = M<sub>docs</sub> · q&#770;</span>
+              <span>, &nbsp;&nbsp; Top-K = argsort(s)[−K :]</span>
+            </div>
+
+            <div class="explain-panel" style="margin-top: 0;">
+              <div class="explain-row">
+                <span class="explain-row__lines">M<sub>docs</sub> ∈ ℝ<sup>M×d</sup></span>
+                <p class="body-md">Stack all <strong>M</strong> unit-normalized document chunk vectors (each of length <strong>d = 768</strong>) as rows of a single matrix.</p>
+              </div>
+              <div class="explain-row">
+                <span class="explain-row__lines">s = M<sub>docs</sub> · q&#770;</span>
+                <p class="body-md">Because every row and the query vector <strong>q&#770;</strong> already have length 1.0, one matrix-vector multiplication computes all <strong>M</strong> cosine similarities simultaneously!</p>
+              </div>
+              <div class="explain-row">
+                <span class="explain-row__lines">GROUNDED PROMPT</span>
+                <p class="body-md">Inject the <strong>Top-K</strong> chunks into the system/user message sent to <strong>POST /api/chat</strong> so <strong>llama3.2</strong> answers strictly from your notes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CS50-STYLE PROBLEM SET 02: OFFLINE NOTES ORACLE -->
+    <section id="project-02" class="mission-section">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">PROBLEM SET 02 / CS50-STYLE LAB</span>
+          <h2 class="display-xl">PSET 02: OFFLINE NOTES ORACLE</h2>
+          <p class="body-md">
+            Implement an offline document Q&amp;A engine using the Ollama endpoints and Equation 3.1. Do not hardcode answers—your code must embed text paragraphs, score them via matrix multiplication, and pass retrieved context to <strong>llama3.2</strong>.
+          </p>
+        </div>
+
+        <div class="project-frame reveal">
+          <div class="project-meta-grid">
+            <div class="project-meta-cell">
+              <span class="micro-cap">FILE TO CREATE</span>
+              <p class="body-md"><strong>pset02_rag.py</strong></p>
+            </div>
+            <div class="project-meta-cell">
+              <span class="micro-cap">ENDPOINTS USED</span>
+              <p class="body-md">ollama.embeddings + ollama.chat</p>
+            </div>
+            <div class="project-meta-cell">
+              <span class="micro-cap">PASS CONDITION</span>
+              <p class="body-md">All <strong>assert</strong> tests + grounded Q&amp;A pass offline</p>
+            </div>
+          </div>
+
+          <div class="explain-panel" style="margin-top: 0;">
+            <div class="explain-panel__head">
+              <span class="micro-cap">SPECIFICATION</span>
+            </div>
+            <div class="explain-row">
+              <span class="explain-row__lines">1. EMBED(TEXT)</span>
+              <p class="body-md">Call <strong>ollama.embeddings(model="nomic-embed-text", prompt=text)["embedding"]</strong>, convert to a float32 NumPy array, and divide by its L2 norm so ‖v&#770;‖<sub>2</sub> = 1.0.</p>
+            </div>
+            <div class="explain-row">
+              <span class="explain-row__lines">2. RANK_CHUNKS</span>
+              <p class="body-md">Stack chunk vectors into <strong>M_docs</strong>, compute <strong>s = M_docs @ embed(query)</strong>, and return the top <strong>k</strong> chunks in descending order of similarity.</p>
+            </div>
+            <div class="explain-row">
+              <span class="explain-row__lines">3. ANSWER_QUERY</span>
+              <p class="body-md">Pass the top chunks as context to <strong>ollama.chat(model="llama3.2", ...)</strong> with <strong>temperature=0.1</strong> and instruction to answer only from the context.</p>
+            </div>
+          </div>
+
+          <div class="code-blueprint">
+            <div class="code-blueprint__header">
+              <span class="code-blueprint__title">pset02_rag.py (STARTER STUB — FILL IN TODOs)</span>
+              <button type="button" class="code-blueprint__copy">COPY</button>
+            </div>
+            <div class="code-blueprint__body">
+              <div class="code-line"><span class="code-line__no">01</span><span class="code-line__text"><span class="code-kw">import</span> numpy <span class="code-kw">as</span> np, ollama</span></div>
+              <div class="code-line"><span class="code-line__no">02</span><span class="code-line__text"></span></div>
+              <div class="code-line"><span class="code-line__no">03</span><span class="code-line__text"><span class="code-kw">def</span> unit_embed(text: str) -&gt; np.ndarray:</span></div>
+              <div class="code-line"><span class="code-line__no">04</span><span class="code-line__text">    <span class="code-comment"># TODO: Fetch embedding from "nomic-embed-text" and normalize by ||v||_2</span></span></div>
+              <div class="code-line"><span class="code-line__no">05</span><span class="code-line__text">    <span class="code-kw">raise</span> NotImplementedError</span></div>
+              <div class="code-line"><span class="code-line__no">06</span><span class="code-line__text"></span></div>
+              <div class="code-line"><span class="code-line__no">07</span><span class="code-line__text"><span class="code-kw">def</span> top_k_chunks(query: str, chunks: list, doc_matrix: np.ndarray, k: int = 2) -&gt; list:</span></div>
+              <div class="code-line"><span class="code-line__no">08</span><span class="code-line__text">    <span class="code-comment"># TODO: Compute scores = doc_matrix @ unit_embed(query) and return top k chunks</span></span></div>
+              <div class="code-line"><span class="code-line__no">09</span><span class="code-line__text">    <span class="code-kw">raise</span> NotImplementedError</span></div>
+              <div class="code-line"><span class="code-line__no">10</span><span class="code-line__text"></span></div>
+              <div class="code-line"><span class="code-line__no">11</span><span class="code-line__text"><span class="code-kw">def</span> ask_notes(query: str, chunks: list, doc_matrix: np.ndarray) -&gt; str:</span></div>
+              <div class="code-line"><span class="code-line__no">12</span><span class="code-line__text">    <span class="code-comment"># TODO: Retrieve context with top_k_chunks and call ollama.chat("llama3.2", ...)</span></span></div>
+              <div class="code-line"><span class="code-line__no">13</span><span class="code-line__text">    <span class="code-kw">raise</span> NotImplementedError</span></div>
+              <div class="code-line"><span class="code-line__no">14</span><span class="code-line__text"></span></div>
+              <div class="code-line"><span class="code-line__no">15</span><span class="code-line__text"><span class="code-kw">if</span> __name__ == <span class="code-str">"__main__"</span>:</span></div>
+              <div class="code-line"><span class="code-line__no">16</span><span class="code-line__text">    v = unit_embed(<span class="code-str">"Orbital mechanics"</span>)</span></div>
+              <div class="code-line"><span class="code-line__no">17</span><span class="code-line__text">    <span class="code-kw">assert</span> abs(np.linalg.norm(v) - 1.0) &lt; 1e-5</span></div>
+              <div class="code-line"><span class="code-line__no">18</span><span class="code-line__text">    notes = [</span></div>
+              <div class="code-line"><span class="code-line__no">19</span><span class="code-line__text">        <span class="code-str">"Escape velocity from Earth is 11.186 km/s."</span>,</span></div>
+              <div class="code-line"><span class="code-line__no">20</span><span class="code-line__text">        <span class="code-str">"Ollama runs quantized GGUF weights on port 11434."</span>,</span></div>
+              <div class="code-line"><span class="code-line__no">21</span><span class="code-line__text">    ]</span></div>
+              <div class="code-line"><span class="code-line__no">22</span><span class="code-line__text">    M = np.stack([unit_embed(c) <span class="code-kw">for</span> c <span class="code-kw">in</span> notes])</span></div>
+              <div class="code-line"><span class="code-line__no">23</span><span class="code-line__text">    hits = top_k_chunks(<span class="code-str">"What port does Ollama use?"</span>, notes, M, k=1)</span></div>
+              <div class="code-line"><span class="code-line__no">24</span><span class="code-line__text">    <span class="code-kw">assert</span> <span class="code-str">"11434"</span> <span class="code-kw">in</span> hits[0]</span></div>
+              <div class="code-line"><span class="code-line__no">25</span><span class="code-line__text">    print(<span class="code-str">"PSET 02 PASSED!"</span>, ask_notes(<span class="code-str">"What port does Ollama use?"</span>, notes, M))</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSITION BAND -->
+    <section class="photo-band photo-band--compact" aria-labelledby="next-agent-title">
+      <img class="photo-band__media" src="assets/images/hero-agent-orbit.jpg" alt="Autonomous orbital craft" loading="lazy" />
+      <div class="photo-band__content">
+        <div class="photo-band__inner">
+          <span class="photo-band__eyebrow">NEXT MISSION STAGE</span>
+          <h2 id="next-agent-title" class="display-xl">BUILD THE AUTONOMOUS AGENT</h2>
+          <p class="body-lg photo-band__lead">
+            Give Ollama hands. Wrap local inference in a Python loop that calls math evaluators, reads local files, and verifies results autonomously.
+          </p>
+          <a href="agent-engine.html" class="button-ghost-on-dark">
+            <span>STAGE 04: AGENT ENGINE</span>
+            <svg class="btn-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-dark" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <svg class="nav-logo-svg" viewBox="0 0 170 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M1 16L13 4H21L9 16H1Z" fill="#FFFFFF" />
+            <path d="M14 16L22 8H28L20 16H14Z" fill="#FFFFFF" />
+            <text x="36" y="15" fill="#FFFFFF" font-family="D-DIN, Inter, Arial Narrow, sans-serif" font-size="14" font-weight="700" letter-spacing="2.4">LOCAL // AI</text>
+          </svg>
+          <p class="caption" style="margin-top: 12px; max-width: 340px;">
+            Stage 03 — Ollama CLI, localhost HTTP payloads, Modelfiles, and NumPy local RAG.
+          </p>
+        </div>
+        <div class="footer-nav">
+          <div class="footer-col">
+            <span class="micro-cap" style="color: #ffffff; margin-bottom: 4px;">CURRICULUM</span>
+            <a href="index.html">00 Overview</a>
+            <a href="setup.html">01 Setup</a>
+            <a href="foundations.html">02 Math &amp; Vectors</a>
+            <a href="ollama-lab.html">03 Ollama Runtime</a>
+          </div>
+          <div class="footer-col">
+            <span class="micro-cap" style="color: #ffffff; margin-bottom: 4px;">ENGINEERING</span>
+            <a href="agent-engine.html">04 Autonomous Agents</a>
+            <a href="field-manual.html">05 Hardware &amp; NumPy</a>
+            <a href="courses.html">06 YouTube Courses</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="caption">LOCAL // AI FLIGHT MANUAL — STAGE 03</span>
+        <span class="caption">STRICTLY LOCAL · ZERO TELEMETRY</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    (function () {
+      // Modelfile Builder
+      const baseEl = document.getElementById('mf-base');
+      const tempEl = document.getElementById('mf-temp');
+      const ctxEl = document.getElementById('mf-ctx');
+      const tempVal = document.getElementById('mf-temp-val');
+      const ctxVal = document.getElementById('mf-ctx-val');
+      const mfOutput = document.getElementById('mf-output');
+
+      function updateModelfile() {
+        if (!baseEl || !tempEl || !ctxEl || !mfOutput) return;
+        const base = baseEl.value;
+        const temp = parseFloat(tempEl.value).toFixed(2);
+        const ctx = ctxEl.value;
+        tempVal.textContent = temp;
+        ctxVal.textContent = ctx;
+
+        const lines = [
+          `FROM ${base}`,
+          `PARAMETER temperature ${temp}`,
+          `PARAMETER num_ctx ${ctx}`,
+          `SYSTEM """`,
+          `You are a precise local engineering assistant.`,
+          `Show mathematical derivations step by step.`,
+          `"""`
+        ];
+
+        mfOutput.innerHTML = lines
+          .map((line, i) => `<div class="code-line"><span class="code-line__no">${String(i + 1).padStart(2, '0')}</span><span class="code-line__text">${line}</span></div>`)
+          .join('');
+      }
+
+      [baseEl, tempEl, ctxEl].forEach((el) => el && el.addEventListener('input', updateModelfile));
+      updateModelfile();
+
+      // Token Streaming Simulator
+      const streamBtn = document.getElementById('stream-btn');
+      const streamBox = document.getElementById('stream-box');
+      const streamStats = document.getElementById('stream-stats');
+      let streamTimer = null;
+
+      const sampleTokens = [
+        'To ', 'compute ', 'cosine ', 'similarity ', 'between ', 'two ', 'vectors ', 'A ', 'and ', 'B:\n\n',
+        '1. ', 'Take ', 'the ', 'dot ', 'product ', 'np.dot(A, B).\n',
+        '2. ', 'Divide ', 'by ', 'their ', 'Euclidean ', 'norms ', '||A|| * ||B||.\n',
+        '3. ', 'Result ', 'lies ', 'in ', '[-1.0, +1.0], ', 'measuring ', 'directional ', 'alignment ', 'with ', 'zero ', 'cloud ', 'calls.'
+      ];
+
+      if (streamBtn && streamBox) {
+        streamBtn.addEventListener('click', () => {
+          if (streamTimer) clearInterval(streamTimer);
+          streamBox.textContent = '';
+          let idx = 0;
+          const start = performance.now();
+          streamStats.textContent = 'STREAMING FROM LOCALHOST:11434...';
+
+          streamTimer = setInterval(() => {
+            if (idx < sampleTokens.length) {
+              streamBox.textContent += sampleTokens[idx];
+              idx++;
+              const elapsed = ((performance.now() - start) / 1000).toFixed(2);
+              streamStats.textContent = `${idx} TOKENS · ${elapsed}s`;
+            } else {
+              clearInterval(streamTimer);
+              streamStats.textContent = `COMPLETE · ${sampleTokens.length} TOKENS @ ~42 TOK/S`;
+            }
+          }, 55);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

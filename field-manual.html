@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 Field Manual &amp; NumPy LM — LOCAL // AI</title>
+  <meta name="description" content="Hardware RAM sizing calculator, a complete 48-line neural language model from scratch in NumPy, and local Ollama diagnostics." />
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.cdnfonts.com/css/d-din" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="nav-bar-overlay" role="banner">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand" aria-label="LOCAL AI Home">
+        <svg class="nav-logo-svg" viewBox="0 0 170 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M1 16L13 4H21L9 16H1Z" fill="#FFFFFF" />
+          <path d="M14 16L22 8H28L20 16H14Z" fill="#FFFFFF" />
+          <text x="36" y="15" fill="#FFFFFF" font-family="D-DIN, Inter, Arial Narrow, sans-serif" font-size="14" font-weight="700" letter-spacing="2.4">LOCAL // AI</text>
+        </svg>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="setup.html">01 Setup</a></li>
+          <li><a href="foundations.html">02 Math</a></li>
+          <li><a href="ollama-lab.html">03 Ollama</a></li>
+          <li><a href="agent-engine.html">04 Agents</a></li>
+          <li><a href="field-manual.html" class="is-active">05 Manual</a></li>
+          <li><a href="courses.html">06 Courses</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-status">
+        <span class="telemetry-pulse" aria-hidden="true"></span>
+        <span>STAGE 05 / ACTIVE</span>
+      </div>
+
+      <button class="nav-hamburger" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <line x1="2" y1="6" x2="18" y2="6" stroke="#FFFFFF" stroke-width="1.5" />
+          <line x1="2" y1="14" x2="18" y2="14" stroke="#FFFFFF" stroke-width="1.5" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="nav-drawer" aria-label="Mobile navigation">
+    <a href="index.html">00 Overview</a>
+    <a href="setup.html">01 Setup</a>
+    <a href="foundations.html">02 Math &amp; Python</a>
+    <a href="ollama-lab.html">03 Ollama Runtime</a>
+    <a href="agent-engine.html">04 Agent Loops</a>
+    <a href="field-manual.html">05 Field Manual</a>
+    <a href="courses.html">06 YouTube Courses</a>
+  </div>
+
+  <main>
+    <!-- HERO BAND -->
+    <section class="photo-band" aria-labelledby="manual-hero-title">
+      <img class="photo-band__media" src="assets/images/blueprint-architecture.jpg" alt="White precision orbital telemetry blueprint on pure black" />
+      <canvas class="photo-band__canvas" data-telemetry-canvas="matrix" aria-hidden="true"></canvas>
+      <div class="photo-band__content">
+        <div class="photo-band__inner">
+          <span class="photo-band__eyebrow reveal">STAGE 05 / HARDWARE SIZING &amp; TRAINING FROM SCRATCH</span>
+          <h1 id="manual-hero-title" class="display-xxl reveal reveal-delay-1">FLIGHT READINESS</h1>
+          <p class="body-lg photo-band__lead reveal reveal-delay-2">
+            Match local Ollama models to your exact RAM envelope, train a genuine neural language model in 42 lines of pure NumPy, and diagnose runtime faults without guesswork.
+          </p>
+          <a href="#hardware-calc" class="button-ghost-on-dark reveal reveal-delay-3">
+            <span>CALCULATE HARDWARE ENVELOPE</span>
+            <svg class="btn-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 3V13M8 13L3.5 8.5M8 13L12.5 8.5" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 01: HARDWARE & VRAM SIZING CALCULATOR -->
+    <section id="hardware-calc" class="mission-section">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">LESSON 01 / MEMORY ENVELOPE</span>
+          <h2 class="display-xl">SIZE MODELS TO YOUR SILICON</h2>
+          <p class="body-md">
+            Rule of thumb for Q4_K_M quantization: memory required in GB &approx; (Parameters in Billions &times; 0.65) + 1.5 GB for context cache. Slide to your laptop's available RAM or GPU VRAM to view flight-cleared Ollama models.
+          </p>
+        </div>
+
+        <div class="lab-panel reveal">
+          <div class="lab-controls">
+            <div class="range-group">
+              <div class="range-label-row">
+                <span class="micro-cap">AVAILABLE UNIFIED RAM / GPU VRAM</span>
+                <span id="ram-readout" class="button-cap">16 GB</span>
+              </div>
+              <input id="ram-slider" type="range" min="8" max="128" step="4" value="16" class="spec-slider" aria-label="Available RAM or VRAM in gigabytes" />
+            </div>
+          </div>
+
+          <table class="telemetry-table">
+            <thead>
+              <tr>
+                <th>OLLAMA MODEL TAG</th>
+                <th>PARAMETERS</th>
+                <th>EST. MEMORY (Q4_K_M)</th>
+                <th>MISSION PROFILE</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="hardware-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 02: MATHEMATICAL FORMULATION OF A TRAINABLE LANGUAGE MODEL -->
+    <section id="scratch-lm" class="mission-section mission-section--pure">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">LESSON 02 / CREATE AN AI MODEL FROM SCRATCH</span>
+          <h2 class="display-xl">FOUR EQUATIONS TO TRAIN A MODEL</h2>
+          <p class="body-md">
+            Ollama runs pre-trained weights—but how do you <strong>create and train</strong> your own neural language model from nothing? You do not need PyTorch or TensorFlow. Every neural network rests on these four equations of matrix math and calculus.
+          </p>
+        </div>
+
+        <div class="split-grid reveal">
+          <div class="split-cell">
+            <span class="micro-cap">THE FOUR TRAINING EQUATIONS</span>
+            <div class="formula-card">
+              <div class="formula-card__header">
+                <span class="code-blueprint__title">EQUATIONS 5.1–5.4 — FORWARD, LOSS &amp; BACKPROP</span>
+              </div>
+              <div class="formula-card__body">
+                <div class="formula-eq" style="font-size: 16px;">
+                  <span>1. Forward:&nbsp; Z = X · W , &nbsp;&nbsp; Y&#770; = softmax(Z)</span>
+                </div>
+
+                <div class="formula-eq" style="font-size: 16px;">
+                  <span>2. Loss:&nbsp; ℒ(W) = −</span>
+                  <span class="math-frac">
+                    <span class="math-num">1</span>
+                    <span class="math-den">N</span>
+                  </span>
+                  <span>∑<sub>t=1..N</sub> log( Y&#770;<sub>t, y<sub>t</sub></sub> + ε )</span>
+                </div>
+
+                <div class="formula-eq" style="font-size: 16px;">
+                  <span>3. Gradient:&nbsp; ∂ℒ / ∂Z =</span>
+                  <span class="math-frac">
+                    <span class="math-num">Y&#770; − Y<sub>onehot</sub></span>
+                    <span class="math-den">N</span>
+                  </span>
+                  <span>, &nbsp; ∇<sub>W</sub>ℒ = X<sup>T</sup> · (∂ℒ / ∂Z)</span>
+                </div>
+
+                <div class="formula-eq" style="font-size: 16px;">
+                  <span>4. Update:&nbsp; W ← W − η · ∇<sub>W</sub>ℒ</span>
+                </div>
+
+                <div class="explain-panel" style="margin-top: 0;">
+                  <div class="explain-row">
+                    <span class="explain-row__lines">X ∈ {0,1}<sup>N×V</sup></span>
+                    <p class="body-md">One-hot input matrix (<strong>np.eye(V)[X_ids]</strong>) for <strong>N</strong> training characters across vocabulary size <strong>V</strong>.</p>
+                  </div>
+                  <div class="explain-row">
+                    <span class="explain-row__lines">W ∈ ℝ<sup>V×V</sup></span>
+                    <p class="body-md">Learnable weight matrix initialized near zero. Row <strong>i</strong> stores the predicted logits for what character follows character <strong>i</strong>.</p>
+                  </div>
+                  <div class="explain-row">
+                    <span class="explain-row__lines">η (ETA)</span>
+                    <p class="body-md">Learning rate (e.g., <strong>1.5</strong>) controlling step size downhill along the negative gradient.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Browser Gradient Descent Trainer -->
+          <div class="split-cell">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="micro-cap">LIVE IN-BROWSER TRAINING TELEMETRY</span>
+              <button id="train-btn" type="button" class="button-ghost-compact">TRAIN 400 EPOCHS</button>
+            </div>
+            <p class="body-md">
+              Click TRAIN 400 EPOCHS to watch Equations 5.1–5.4 execute right in your browser and verify cross-entropy loss dropping from ~ln(V) toward zero.
+            </p>
+            <canvas id="loss-canvas" width="520" height="240" style="width: 100%; height: 220px; border: 1px solid #3a3a3f; background: #000000;"></canvas>
+            <div class="hairline-frame hairline-frame--soft" style="padding: 16px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span class="micro-cap">FINAL LOSS &amp; GENERATED SAMPLE</span>
+                <span id="loss-readout" class="caption">READY</span>
+              </div>
+              <p id="sample-readout" class="body-md" style="color: #ffffff;">Press TRAIN 400 EPOCHS to initialize W and sample characters.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CS50-STYLE PROBLEM SET 04: BUILD YOUR OWN LANGUAGE MODEL -->
+    <section id="project-04" class="mission-section">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">PROBLEM SET 04 / CS50-STYLE CAPSTONE</span>
+          <h2 class="display-xl">PSET 04: TRAIN A LANGUAGE MODEL IN NUMPY</h2>
+          <p class="body-md">
+            Implement Equations 5.1–5.4 in Python + NumPy without any deep-learning library. Your model must learn character transitions from scratch, reduce loss below 0.65, and generate new text autoregressively.
+          </p>
+        </div>
+
+        <div class="project-frame reveal">
+          <div class="project-meta-grid">
+            <div class="project-meta-cell">
+              <span class="micro-cap">FILE TO CREATE</span>
+              <p class="body-md"><strong>pset04_scratch_lm.py</strong></p>
+            </div>
+            <div class="project-meta-cell">
+              <span class="micro-cap">PASS BENCHMARK</span>
+              <p class="body-md">Epoch 0 loss ≈ ln(V), Epoch 400 &lt; 0.65</p>
+            </div>
+            <div class="project-meta-cell">
+              <span class="micro-cap">NEXT VIDEO WATCH</span>
+              <p class="body-md"><a href="courses.html" class="link-on-dark">Andrej Karpathy: Let's Build GPT &rarr;</a></p>
+            </div>
+          </div>
+
+          <div class="code-blueprint">
+            <div class="code-blueprint__header">
+              <span class="code-blueprint__title">pset04_scratch_lm.py (STARTER STUB — FILL IN TODOs)</span>
+              <button type="button" class="code-blueprint__copy">COPY</button>
+            </div>
+            <div class="code-blueprint__body">
+              <div class="code-line"><span class="code-line__no">01</span><span class="code-line__text"><span class="code-kw">import</span> numpy <span class="code-kw">as</span> np</span></div>
+              <div class="code-line"><span class="code-line__no">02</span><span class="code-line__text"></span></div>
+              <div class="code-line"><span class="code-line__no">03</span><span class="code-line__text"><span class="code-kw">def</span> forward_and_loss(X_onehot: np.ndarray, Y_ids: np.ndarray, W: np.ndarray):</span></div>
+              <div class="code-line"><span class="code-line__no">04</span><span class="code-line__text">    <span class="code-comment"># TODO: Equation 5.1 (Z = X @ W, probs = softmax(Z)) + Equation 5.2 (cross-entropy)</span></span></div>
+              <div class="code-line"><span class="code-line__no">05</span><span class="code-line__text">    <span class="code-comment"># Return (probs, float(loss))</span></span></div>
+              <div class="code-line"><span class="code-line__no">06</span><span class="code-line__text">    <span class="code-kw">raise</span> NotImplementedError</span></div>
+              <div class="code-line"><span class="code-line__no">07</span><span class="code-line__text"></span></div>
+              <div class="code-line"><span class="code-line__no">08</span><span class="code-line__text"><span class="code-kw">def</span> backward_step(X_onehot: np.ndarray, Y_ids: np.ndarray, probs: np.ndarray, W: np.ndarray, lr: float = 1.5):</span></div>
+              <div class="code-line"><span class="code-line__no">09</span><span class="code-line__text">    <span class="code-comment"># TODO: Equation 5.3 (dZ = (probs - Y_onehot) / N, dW = X.T @ dZ) + Equation 5.4</span></span></div>
+              <div class="code-line"><span class="code-line__no">10</span><span class="code-line__text">    <span class="code-comment"># Return updated weight matrix W</span></span></div>
+              <div class="code-line"><span class="code-line__no">11</span><span class="code-line__text">    <span class="code-kw">raise</span> NotImplementedError</span></div>
+              <div class="code-line"><span class="code-line__no">12</span><span class="code-line__text"></span></div>
+              <div class="code-line"><span class="code-line__no">13</span><span class="code-line__text"><span class="code-kw">def</span> sample_text(W: np.ndarray, stoi: dict, itos: dict, start_char: str, length: int = 24) -&gt; str:</span></div>
+              <div class="code-line"><span class="code-line__no">14</span><span class="code-line__text">    <span class="code-comment"># TODO: Autoregressively sample next token from softmax(W[idx]) using np.random.choice</span></span></div>
+              <div class="code-line"><span class="code-line__no">15</span><span class="code-line__text">    <span class="code-kw">raise</span> NotImplementedError</span></div>
+              <div class="code-line"><span class="code-line__no">16</span><span class="code-line__text"></span></div>
+              <div class="code-line"><span class="code-line__no">17</span><span class="code-line__text"><span class="code-kw">if</span> __name__ == <span class="code-str">"__main__"</span>:</span></div>
+              <div class="code-line"><span class="code-line__no">18</span><span class="code-line__text">    text = <span class="code-str">"orbit_launch_orbit_land_orbit_burn_"</span> * 12</span></div>
+              <div class="code-line"><span class="code-line__no">19</span><span class="code-line__text">    chars = sorted(set(text))</span></div>
+              <div class="code-line"><span class="code-line__no">20</span><span class="code-line__text">    stoi = {c: i <span class="code-kw">for</span> i, c <span class="code-kw">in</span> enumerate(chars)}</span></div>
+              <div class="code-line"><span class="code-line__no">21</span><span class="code-line__text">    itos = {i: c <span class="code-kw">for</span> c, i <span class="code-kw">in</span> stoi.items()}</span></div>
+              <div class="code-line"><span class="code-line__no">22</span><span class="code-line__text">    V = len(chars)</span></div>
+              <div class="code-line"><span class="code-line__no">23</span><span class="code-line__text">    X_oh = np.eye(V)[[stoi[c] <span class="code-kw">for</span> c <span class="code-kw">in</span> text[:-1]]]</span></div>
+              <div class="code-line"><span class="code-line__no">24</span><span class="code-line__text">    Y_ids = np.array([stoi[c] <span class="code-kw">for</span> c <span class="code-kw">in</span> text[1:]])</span></div>
+              <div class="code-line"><span class="code-line__no">25</span><span class="code-line__text">    W = np.random.randn(V, V) * 0.01</span></div>
+              <div class="code-line"><span class="code-line__no">26</span><span class="code-line__text">    _, loss_0 = forward_and_loss(X_oh, Y_ids, W)</span></div>
+              <div class="code-line"><span class="code-line__no">27</span><span class="code-line__text">    <span class="code-kw">for</span> _ <span class="code-kw">in</span> range(400):</span></div>
+              <div class="code-line"><span class="code-line__no">28</span><span class="code-line__text">        probs, loss_end = forward_and_loss(X_oh, Y_ids, W)</span></div>
+              <div class="code-line"><span class="code-line__no">29</span><span class="code-line__text">        W = backward_step(X_oh, Y_ids, probs, W, lr=1.5)</span></div>
+              <div class="code-line"><span class="code-line__no">30</span><span class="code-line__text">    <span class="code-kw">assert</span> loss_end &lt; 0.65 <span class="code-kw">and</span> loss_end &lt; loss_0</span></div>
+              <div class="code-line"><span class="code-line__no">31</span><span class="code-line__text">    print(f<span class="code-str">"PSET 04 PASSED! Loss: {loss_0:.2f} -&gt; {loss_end:.2f}"</span>)</span></div>
+              <div class="code-line"><span class="code-line__no">32</span><span class="code-line__text">    print(<span class="code-str">"Sample:"</span>, sample_text(W, stoi, itos, <span class="code-str">"o"</span>))</span></div>
+            </div>
+          </div>
+
+          <details class="pset-hint">
+            <summary>
+              <span>STUCK? EXPAND MATH HINT (NO SPOILERS)</span>
+              <span>+</span>
+            </summary>
+            <div class="pset-hint__body">
+              <p class="body-md">
+                Notice how <strong>dZ</strong> works: create a copy of <strong>probs</strong>, then subtract <strong>1.0</strong> at each row's true target column using <strong>dZ[np.arange(len(Y_ids)), Y_ids] -= 1.0</strong>, and divide the whole array by <strong>len(Y_ids)</strong>.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 03: DIAGNOSTICS -->
+    <section class="mission-section">
+      <div class="mission-container">
+        <div class="section-header reveal">
+          <span class="micro-cap">LESSON 03 / PREFLIGHT TROUBLESHOOTING</span>
+          <h2 class="display-xl">COMMON LOCAL FAULTS &amp; FIXES</h2>
+        </div>
+
+        <div class="hairline-frame reveal">
+          <table class="telemetry-table">
+            <thead>
+              <tr>
+                <th>SYMPTOM</th>
+                <th>ROOT CAUSE</th>
+                <th>RESOLUTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ConnectionRefusedError (11434)</strong></td>
+                <td>Ollama background server is not running.</td>
+                <td>Run <strong>ollama serve</strong> in a terminal or open the Ollama desktop app.</td>
+              </tr>
+              <tr>
+                <td><strong>Slow generation (&lt; 3 tok/s)</strong></td>
+                <td>Model exceeds VRAM/Unified RAM and swaps to SSD.</td>
+                <td>Step down to a smaller parameter count (e.g., 8B &rarr; 3B) or close memory-heavy apps.</td>
+              </tr>
+              <tr>
+                <td><strong>Agent fails to call Python tools</strong></td>
+                <td>Model weights lack tool-calling training or high T.</td>
+                <td>Use <strong>llama3.2</strong> or <strong>qwen2.5:7b</strong> with <strong>temperature=0.0</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Model forgets earlier steps</strong></td>
+                <td>Default context window truncated long history.</td>
+                <td>Pass <strong>options={"num_ctx": 8192}</strong> in ollama.chat().</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL TRANSITION BAND -->
+    <section class="photo-band photo-band--compact" aria-labelledby="return-home-title">
+      <img class="photo-band__media" src="assets/images/hero-mission.jpg" alt="Aerospace compute core" loading="lazy" />
+      <div class="photo-band__content">
+        <div class="photo-band__inner">
+          <span class="photo-band__eyebrow">CONTINUE YOUR MASTERY</span>
+          <h2 id="return-home-title" class="display-xl">EXPLORE COMBINED YOUTUBE COURSES</h2>
+          <p class="body-lg photo-band__lead">
+            Pair these hands-on Python projects with the curated lecture roadmap combining Andrew Ng, Harvard CS50AI, 3Blue1Brown, and Andrej Karpathy.
+          </p>
+          <a href="courses.html" class="button-ghost-on-dark">
+            <span>STAGE 06: YOUTUBE COURSES</span>
+            <svg class="btn-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-dark" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <svg class="nav-logo-svg" viewBox="0 0 170 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M1 16L13 4H21L9 16H1Z" fill="#FFFFFF" />
+            <path d="M14 16L22 8H28L20 16H14Z" fill="#FFFFFF" />
+            <text x="36" y="15" fill="#FFFFFF" font-family="D-DIN, Inter, Arial Narrow, sans-serif" font-size="14" font-weight="700" letter-spacing="2.4">LOCAL // AI</text>
+          </svg>
+          <p class="caption" style="margin-top: 12px; max-width: 340px;">
+            Stage 05 — Hardware sizing, 34-line NumPy neural LM from scratch, and local diagnostics.
+          </p>
+        </div>
+        <div class="footer-nav">
+          <div class="footer-col">
+            <span class="micro-cap" style="color: #ffffff; margin-bottom: 4px;">CURRICULUM</span>
+            <a href="index.html">00 Overview</a>
+            <a href="setup.html">01 Setup</a>
+            <a href="foundations.html">02 Math &amp; Vectors</a>
+            <a href="ollama-lab.html">03 Ollama Runtime</a>
+          </div>
+          <div class="footer-col">
+            <span class="micro-cap" style="color: #ffffff; margin-bottom: 4px;">ENGINEERING</span>
+            <a href="agent-engine.html">04 Autonomous Agents</a>
+            <a href="field-manual.html">05 Hardware &amp; NumPy</a>
+            <a href="courses.html">06 YouTube Courses</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="caption">LOCAL // AI FLIGHT MANUAL — STAGE 05</span>
+        <span class="caption">STRICTLY LOCAL · ZERO TELEMETRY</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    (function () {
+      // 1. Hardware Sizing Table
+      const models = [
+        { tag: 'llama3.2:1b', params: '1.2B', mem: 1.8, profile: 'Ultra-fast edge inference & simple classification' },
+        { tag: 'llama3.2', params: '3.2B', mem: 3.4, profile: 'Fast laptop chat & lightweight Python tool agents' },
+        { tag: 'qwen2.5-coder:7b', params: '7.6B', mem: 6.4, profile: 'Python synthesis, JSON schemas & structured agents' },
+        { tag: 'deepseek-r1:8b', params: '8.0B', mem: 6.8, profile: 'Step-by-step mathematical & logical reasoning' },
+        { tag: 'qwen2.5:14b', params: '14.8B', mem: 10.8, profile: 'High-accuracy multi-step tool calling & analysis' },
+        { tag: 'qwen2.5-coder:32b', params: '32.5B', mem: 21.5, profile: 'Workstation-grade local engineering & complex agents' },
+        { tag: 'llama3.3:70b', params: '70.6B', mem: 44.0, profile: 'High-RAM unified workstation flagship reasoning' }
+      ];
+
+      const ramSlider = document.getElementById('ram-slider');
+      const ramReadout = document.getElementById('ram-readout');
+      const hwTbody = document.getElementById('hardware-tbody');
+
+      function renderHardware() {
+        if (!ramSlider || !hwTbody) return;
+        const ram = parseFloat(ramSlider.value);
+        ramReadout.textContent = ram + ' GB';
+
+        hwTbody.innerHTML = models
+          .map((m) => {
+            const fits = m.mem <= ram * 0.85;
+            const status = fits ? 'FLIGHT CLEARED' : 'EXCEEDS ENVELOPE';
+            const rowStyle = fits ? '' : 'opacity: 0.42;';
+            return `<tr style="${rowStyle}">
+              <td><strong>${m.tag}</strong></td>
+              <td>${m.params}</td>
+              <td>~${m.mem.toFixed(1)} GB</td>
+              <td>${m.profile}</td>
+              <td><strong>${status}</strong></td>
+            </tr>`;
+          })
+          .join('');
+      }
+
+      if (ramSlider) {
+        ramSlider.addEventListener('input', renderHardware);
+        renderHardware();
+      }
+
+      // 2. Real In-Browser Matrix Bigram LM Trainer (exact same math as scratch_lm.py)
+      const trainBtn = document.getElementById('train-btn');
+      const lossCanvas = document.getElementById('loss-canvas');
+      const lossReadout = document.getElementById('loss-readout');
+      const sampleReadout = document.getElementById('sample-readout');
+
+      function runTraining() {
+        if (!lossCanvas) return;
+        const text = 'orbit_launch_orbit_land_orbit_burn_'.repeat(6);
+        const chars = Array.from(new Set(text.split(''))).sort();
+        const V = chars.length;
+        const stoi = Object.fromEntries(chars.map((c, i) => [c, i]));
+
+        // Initialize W[V][V]
+        const W = Array.from({ length: V }, () =>
+          Array.from({ length: V }, () => (Math.random() - 0.5) * 0.04)
+        );
+
+        const X = [];
+        const Y = [];
+        for (let i = 0; i < text.length - 1; i++) {
+          X.push(stoi[text[i]]);
+          Y.push(stoi[text[i + 1]]);
+        }
+        const N = X.length;
+        const losses = [];
+        const lr = 1.5;
+
+        for (let epoch = 0; epoch < 400; epoch++) {
+          const dW = Array.from({ length: V }, () => new Array(V).fill(0));
+          let totalLoss = 0;
+
+          for (let n = 0; n < N; n++) {
+            const x = X[n];
+            const y = Y[n];
+            const row = W[x];
+            const maxLogit = Math.max(...row);
+            const exps = row.map((v) => Math.exp(v - maxLogit));
+            const sumExp = exps.reduce((a, b) => a + b, 0);
+            const probs = exps.map((e) => e / sumExp);
+
+            totalLoss += -Math.log(probs[y] + 1e-9);
+
+            for (let j = 0; j < V; j++) {
+              const grad = (probs[j] - (j === y ? 1 : 0)) / N;
+              dW[x][j] += grad;
+            }
+          }
+
+          losses.push(totalLoss / N);
+          for (let i = 0; i < V; i++) {
+            for (let j = 0; j < V; j++) {
+              W[i][j] -= lr * dW[i][j];
+            }
+          }
+        }
+
+        // Draw Loss Curve
+        const ctx = lossCanvas.getContext('2d');
+        const w = lossCanvas.width;
+        const h = lossCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Baseline grid
+        ctx.strokeStyle = '#1b1b1f';
+        ctx.lineWidth = 1;
+        for (let y = 40; y < h; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        const maxL = Math.max(...losses);
+        const minL = Math.min(...losses);
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        losses.forEach((l, idx) => {
+          const px = 20 + (idx / (losses.length - 1)) * (w - 40);
+          const py = h - 24 - ((l - minL) / (maxL - minL + 1e-6)) * (h - 52);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = '#f0f0fa';
+        ctx.font = '700 11px D-DIN, Inter, sans-serif';
+        ctx.fillText('EPOCH 0: ' + losses[0].toFixed(3), 20, 22);
+        ctx.fillText('EPOCH 400: ' + losses[losses.length - 1].toFixed(3), w - 135, h - 10);
+
+        // Autoregressive Sample
+        let cur = stoi['o'];
+        let out = chars[cur];
+        for (let s = 0; s < 26; s++) {
+          const row = W[cur];
+          const maxL2 = Math.max(...row);
+          const exps = row.map((v) => Math.exp(v - maxL2));
+          const sum = exps.reduce((a, b) => a + b, 0);
+          let r = Math.random() * sum;
+          let next = 0;
+          for (let j = 0; j < V; j++) {
+            r -= exps[j];
+            if (r <= 0) { next = j; break; }
+          }
+          cur = next;
+          out += chars[cur];
+        }
+
+        lossReadout.textContent = `LOSS: ${losses[0].toFixed(2)} → ${losses[losses.length - 1].toFixed(2)}`;
+        sampleReadout.textContent = `Sampled sequence from trained W: "${out}"`;
+      }
+
+      if (trainBtn) {
+        trainBtn.addEventListener('click', runTraining);
+        runTraining();
+      }
+    })();
+  </script>
+</body>
+</html>
