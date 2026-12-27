@@ -191,7 +191,7 @@
             <p class="body-md">
               Click TRAIN 400 EPOCHS to watch Equations 5.1–5.4 execute right in your browser and verify cross-entropy loss dropping from ~ln(V) toward zero.
             </p>
-            <canvas id="loss-canvas" width="520" height="240" style="width: 100%; height: 220px; border: 1px solid #3a3a3f; background: #000000;"></canvas>
+            <canvas id="loss-canvas" width="520" height="240" style="width: 100%; aspect-ratio: 520 / 240; height: auto; border: 1px solid #3a3a3f; background: #000000;"></canvas>
             <div class="hairline-frame hairline-frame--soft" style="padding: 16px;">
               <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
                 <span class="micro-cap">FINAL LOSS &amp; GENERATED SAMPLE</span>
@@ -264,11 +264,13 @@
               <div class="code-line"><span class="code-line__no">25</span><span class="code-line__text">    W = np.random.randn(V, V) * 0.01</span></div>
               <div class="code-line"><span class="code-line__no">26</span><span class="code-line__text">    _, loss_0 = forward_and_loss(X_oh, Y_ids, W)</span></div>
               <div class="code-line"><span class="code-line__no">27</span><span class="code-line__text">    <span class="code-kw">for</span> _ <span class="code-kw">in</span> range(400):</span></div>
-              <div class="code-line"><span class="code-line__no">28</span><span class="code-line__text">        probs, loss_end = forward_and_loss(X_oh, Y_ids, W)</span></div>
+              <div class="code-line"><span class="code-line__no">28</span><span class="code-line__text">        probs, _ = forward_and_loss(X_oh, Y_ids, W)</span></div>
               <div class="code-line"><span class="code-line__no">29</span><span class="code-line__text">        W = backward_step(X_oh, Y_ids, probs, W, lr=1.5)</span></div>
-              <div class="code-line"><span class="code-line__no">30</span><span class="code-line__text">    <span class="code-kw">assert</span> loss_end &lt; 0.65 <span class="code-kw">and</span> loss_end &lt; loss_0</span></div>
-              <div class="code-line"><span class="code-line__no">31</span><span class="code-line__text">    print(f<span class="code-str">"PSET 04 PASSED! Loss: {loss_0:.2f} -&gt; {loss_end:.2f}"</span>)</span></div>
-              <div class="code-line"><span class="code-line__no">32</span><span class="code-line__text">    print(<span class="code-str">"Sample:"</span>, sample_text(W, stoi, itos, <span class="code-str">"o"</span>))</span></div>
+              <div class="code-line"><span class="code-line__no">30</span><span class="code-line__text">    _, loss_end = forward_and_loss(X_oh, Y_ids, W)</span></div>
+              <div class="code-line"><span class="code-line__no">31</span><span class="code-line__text">    sample = sample_text(W, stoi, itos, <span class="code-str">"o"</span>, length=24)</span></div>
+              <div class="code-line"><span class="code-line__no">32</span><span class="code-line__text">    <span class="code-kw">assert</span> loss_end &lt; 0.65 <span class="code-kw">and</span> loss_end &lt; loss_0 <span class="code-kw">and</span> len(sample) == 25</span></div>
+              <div class="code-line"><span class="code-line__no">33</span><span class="code-line__text">    print(f<span class="code-str">"PSET 04 PASSED! Loss: {loss_0:.2f} -&gt; {loss_end:.2f}"</span>)</span></div>
+              <div class="code-line"><span class="code-line__no">34</span><span class="code-line__text">    print(<span class="code-str">"Sample:"</span>, sample)</span></div>
             </div>
           </div>
 
@@ -362,7 +364,7 @@
             <text x="36" y="15" fill="#FFFFFF" font-family="D-DIN, Inter, Arial Narrow, sans-serif" font-size="14" font-weight="700" letter-spacing="2.4">LOCAL // AI</text>
           </svg>
           <p class="caption" style="margin-top: 12px; max-width: 340px;">
-            Stage 05 — Hardware sizing, 34-line NumPy neural LM from scratch, and local diagnostics.
+            Stage 05 — Hardware sizing, the four training equations + Pset 04 in NumPy, and local diagnostics.
           </p>
         </div>
         <div class="footer-nav">

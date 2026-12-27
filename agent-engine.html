@@ -261,7 +261,9 @@
               <div class="code-line"><span class="code-line__no">16</span><span class="code-line__text"></span></div>
               <div class="code-line"><span class="code-line__no">17</span><span class="code-line__text"><span class="code-kw">if</span> __name__ == <span class="code-str">"__main__"</span>:</span></div>
               <div class="code-line"><span class="code-line__no">18</span><span class="code-line__text">    <span class="code-kw">assert</span> <span class="code-str">"3.0"</span> <span class="code-kw">in</span> solve_quadratic(2, -7, 3) <span class="code-kw">and</span> <span class="code-str">"0.5"</span> <span class="code-kw">in</span> solve_quadratic(2, -7, 3)</span></div>
-              <div class="code-line"><span class="code-line__no">19</span><span class="code-line__text">    print(run_agent(<span class="code-str">"Solve 2x^2 - 7x + 3 = 0 and save a flashcard with the answer."</span>))</span></div>
+              <div class="code-line"><span class="code-line__no">19</span><span class="code-line__text">    <span class="code-kw">assert</span> isinstance(solve_quadratic(0, 2, 1), str) <span class="code-kw">and</span> isinstance(solve_quadratic(1, 0, 1), str)</span></div>
+              <div class="code-line"><span class="code-line__no">20</span><span class="code-line__text">    <span class="code-kw">assert</span> isinstance(save_flashcard(<span class="code-str">"Test Q"</span>, <span class="code-str">"Test A"</span>), str)</span></div>
+              <div class="code-line"><span class="code-line__no">21</span><span class="code-line__text">    print(run_agent(<span class="code-str">"Solve 2x^2 - 7x + 3 = 0 and save a flashcard with the answer."</span>))</span></div>
             </div>
           </div>
         </div>
@@ -309,7 +311,7 @@
           <span class="photo-band__eyebrow">FINAL MISSION STAGE</span>
           <h2 id="next-manual-title" class="display-xl">OPEN THE FIELD MANUAL</h2>
           <p class="body-lg photo-band__lead">
-            Size models to your exact RAM, train a genuine 50-line character language model from scratch in pure NumPy, and review local debugging telemetry.
+            Size models to your exact RAM, master the four training equations and build a character language model from scratch in Pset 04, and review local debugging telemetry.
           </p>
           <a href="field-manual.html" class="button-ghost-on-dark">
             <span>STAGE 05: FIELD MANUAL</span>

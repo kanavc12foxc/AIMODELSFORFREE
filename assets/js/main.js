@@ -24,6 +24,13 @@
     }
 
     if (hamburger && drawer) {
+      const closeDrawer = () => {
+        if (!drawer.classList.contains('is-open')) return;
+        drawer.classList.remove('is-open');
+        hamburger.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      };
+
       hamburger.addEventListener('click', () => {
         const isOpen = drawer.classList.toggle('is-open');
         hamburger.setAttribute('aria-expanded', String(isOpen));
@@ -31,11 +38,15 @@
       });
 
       drawer.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          drawer.classList.remove('is-open');
-          hamburger.setAttribute('aria-expanded', 'false');
-          document.body.style.overflow = '';
-        });
+        link.addEventListener('click', closeDrawer);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDrawer();
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 960) closeDrawer();
       });
     }
   }
@@ -95,6 +106,7 @@
       let width = 0;
       let height = 0;
       let rafId = null;
+      let isInView = true;
 
       const particles = Array.from({ length: 42 }, (_, i) => ({
         x: Math.random(),
@@ -119,6 +131,10 @@
 
       let t = 0;
       function draw() {
+        if (!isInView || document.hidden) {
+          rafId = null;
+          return;
+        }
         t += 0.004;
         ctx.clearRect(0, 0, width, height);
 
@@ -178,8 +194,29 @@
         rafId = requestAnimationFrame(draw);
       }
 
-      draw();
-      window.addEventListener('beforeunload', () => cancelAnimationFrame(rafId));
+      function syncLoop() {
+        if (isInView && !document.hidden) {
+          if (rafId === null) rafId = requestAnimationFrame(draw);
+        } else if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          isInView = entries[0].isIntersecting;
+          syncLoop();
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(canvas);
+      document.addEventListener('visibilitychange', syncLoop);
+      syncLoop();
+      window.addEventListener('beforeunload', () => {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        observer.disconnect();
+      });
     });
   }
 
